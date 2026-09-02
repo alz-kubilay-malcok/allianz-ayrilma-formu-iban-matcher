@@ -4,7 +4,7 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "ayrilma-iban-matcher",
+        "path": "ayrilma-iban-matcher-v2",
         "responseMode": "onReceived",
         "options": {
           "responseData": "={\n  \"status\": \"processing\",\n  \"message\": \"Request accepted\"\n}"
@@ -111,7 +111,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://10.70.6.60:8021/pdf/extract-pages",
+        "url": "http://10.70.6.165:8021/pdf/extract-pages",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"file\": \"{{ $json.file }}\",\n  \"page_range\": \"{{ $('Edit Fields').item.json.pageRange }}\",\n  \"reference_key\": \"{{ $('Edit Fields').item.json.referenceKey }}\"\n}",
@@ -127,7 +127,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://10.70.6.60:8021/predict",
+        "url": "http://10.70.6.165:8021/predict",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields').item.json.referenceKey }}\",\n  \"file_base64\": \"{{ $json.file }}\",\n  \"distance_threshold\": {{ $('Edit Fields').item.json.distanceThreshold }},\n  \"debug\": {{ $('Edit Fields').item.json.debug }}\n}",
