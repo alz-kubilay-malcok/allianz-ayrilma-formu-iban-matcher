@@ -5,9 +5,9 @@ services:
     container_name: ayrilma-iban-matcher
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: DockerFile
     ports:
-      - "8017:8017"
+      - "8021:8021"
     volumes:
       - ./debug_pages:/app/debug_pages
     environment:
