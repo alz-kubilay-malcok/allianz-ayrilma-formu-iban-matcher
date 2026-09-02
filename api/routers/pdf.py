@@ -1,0 +1,48 @@
+from fastapi import APIRouter, HTTPException
+
+from api.schemas import ExtractPagesRequest, ExtractPagesResponse
+from core.config import SERVICE_DEBUG
+from core.errors import ServiceError
+from core.files import decode_file_data
+from core.logging import log
+from core.pdf import extracted_pdf_data_url
+
+router = APIRouter()
+
+
+@router.post("/extract-pages", response_model=ExtractPagesResponse)
+async def extract_pages(request: ExtractPagesRequest):
+    reference_key = request.reference_key or "-"
+    log("info", reference_key, "incoming extract-pages request")
+    try:
+        decoded = decode_file_data(request.file)
+        if decoded.file_kind != "pdf":
+            raise ServiceError(400, f"PDF required for extract-pages, got {decoded.mime_type}")
+        result = extracted_pdf_data_url(decoded.file_bytes, request.page_range)
+        log(
+            "info",
+            reference_key,
+            "extracted pages page_range=%s page_count=%s source_page_count=%s",
+            result["page_range"],
+            result["page_count"],
+            result["source_page_count"],
+        )
+        return result
+    except ServiceError as exc:
+        if SERVICE_DEBUG:
+            log(
+                "exception",
+                reference_key,
+                "extract-pages failed status=%s detail=%s",
+                exc.status_code,
+                exc.detail,
+            )
+        else:
+            log("error", reference_key, "extract-pages failed status=%s", exc.status_code)
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    except Exception:
+        if SERVICE_DEBUG:
+            log("exception", reference_key, "unhandled error in /pdf/extract-pages")
+        else:
+            log("error", reference_key, "unhandled error in /pdf/extract-pages")
+        raise HTTPException(status_code=500, detail="Internal server error") from None
