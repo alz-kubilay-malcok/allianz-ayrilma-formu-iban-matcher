@@ -1,0 +1,38 @@
+🚀 Starting Performance Test against http://10.70.6.60:8017/predict
+
+📂 Scenario: Bireysel Aynı Iban
+  Expected: iban_match = True
+  Accuracy: 100.00%
+  Total Files: 15
+  Correct: 15
+  Errors: 0
+
+📂 Scenario: Bireysel Farklı Iban
+  Expected: iban_match = False
+  Accuracy: 82.61%
+  Total Files: 23
+  Correct: 19
+  Errors: 2
+
+📂 Scenario: Kurumsal Aynı Iban
+  Expected: iban_match = True
+  Accuracy: 83.33%
+  Total Files: 18
+  Correct: 15
+  Errors: 1
+
+📂 Scenario: Kurumsal Farklı Iban
+  Expected: iban_match = False
+  Accuracy: 94.44%
+  Total Files: 18
+  Correct: 17
+  Errors: 0
+
+📊 --- FINAL TEST SUMMARY --- 📊
+Scenario                       | Accuracy   | Total    | Correct  | Errors  
+---------------------------------------------------------------------------
+Bireysel Aynı Iban             | 100.00%    | 15       | 15       | 0       
+Bireysel Farklı Iban           | 82.61%     | 23       | 19       | 2       
+Kurumsal Aynı Iban             | 83.33%     | 18       | 15       | 1       
+Kurumsal Farklı Iban           | 94.44%     | 18       | 17       | 0       
+---------------------------------------------------------------------------

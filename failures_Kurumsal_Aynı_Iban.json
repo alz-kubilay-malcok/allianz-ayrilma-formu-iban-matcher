@@ -1,0 +1,28 @@
+[
+  {
+    "file": "Thumbs.db",
+    "status": "HTTP Error 502"
+  },
+  {
+    "file": "file (17).pdf",
+    "status": "FAIL",
+    "actual": false,
+    "expected": true,
+    "full_response": {
+      "iban_match": false,
+      "iban2_ai": "TR85000670100000008050635",
+      "iban1": ""
+    }
+  },
+  {
+    "file": "file.jpg",
+    "status": "FAIL",
+    "actual": false,
+    "expected": true,
+    "full_response": {
+      "iban_match": false,
+      "iban2_ai": "TR300006701000000054523840",
+      "iban1": ""
+    }
+  }
+]

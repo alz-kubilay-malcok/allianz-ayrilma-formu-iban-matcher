@@ -1,0 +1,31 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+ENV http_proxy=http://10.70.15.150:8080
+ENV https_proxy=http://10.70.15.150:8080
+ENV no_proxy=10.70.6.60
+# Runtime deps for PDF -> image conversion (pdf2image)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        poppler-utils \
+        poppler-data \
+    && pdftoppm -v \
+    && rm -rf /var/lib/apt/lists/*
+ENV http_proxy=
+ENV https_proxy=
+ENV no_proxy=
+
+# Install Python dependencies
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn[standard] \
+    openai \
+    pdf2image \
+    pillow
+
+# Copy application files
+COPY service.py helpers.py prompts.py /app/
+
+EXPOSE 8017
+
+CMD ["uvicorn", "service:app", "--host", "0.0.0.0", "--port", "8017"]

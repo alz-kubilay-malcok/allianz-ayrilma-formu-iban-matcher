@@ -1,0 +1,19 @@
+﻿version: "3.9"
+
+services:
+  ayrilma-iban-matcher:
+    container_name: ayrilma-iban-matcher
+    build:
+      context: .
+      dockerfile: DockerFile
+    ports:
+      - "8017:8017"
+    volumes:
+      - ./debug_pages:/app/debug_pages
+    environment:
+      API_BASE_URL: "http://10.70.6.60:8000/v1"
+      API_KEY: "${API_KEY:-sk-mqlCgneIdfAOvRvcV_RdRg}"
+      MODEL_NAME: "allianz-vision"
+      OCR_SERVICE_URL: "http://10.70.6.60:8002/api/v1/extract/text"
+      SERVICE_DEBUG: "false"
+    restart: unless-stopped
