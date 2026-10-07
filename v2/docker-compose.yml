@@ -1,0 +1,8 @@
+services:
+  qr-reader:
+    build: .
+    ports:
+      - "8006:8006"
+    environment:
+      - LOG_LEVEL=INFO
+    restart: unless-stopped
