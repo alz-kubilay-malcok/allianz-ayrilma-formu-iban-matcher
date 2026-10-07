@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+openai
+pdf2image
+pillow
+pypdf
+pytest
+httpx

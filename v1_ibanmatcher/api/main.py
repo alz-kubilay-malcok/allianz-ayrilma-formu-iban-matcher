@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
-from api.routers.pdf import router as pdf_router
-from api.routers.predict import router as predict_router
+from iban_matcher.api.routers.pdf import router as pdf_router
+from iban_matcher.api.routers.predict import router as predict_router
 
 app = FastAPI(
     title="IBAN Matcher API",

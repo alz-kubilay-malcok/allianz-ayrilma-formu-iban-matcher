@@ -5,7 +5,7 @@ import binascii
 import re
 from dataclasses import dataclass
 
-from core.errors import ServiceError
+from iban_matcher.core.errors import ServiceError
 
 PDF_MIME = "application/pdf"
 JPEG_MIME = "image/jpeg"

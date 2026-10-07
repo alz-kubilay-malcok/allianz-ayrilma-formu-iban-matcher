@@ -1,0 +1,649 @@
+{
+  "name": "Bireysel Kurumsal Ayrılma",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bireysel_kurumsal_ayrilma_IDP_test",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -3232,
+        176
+      ],
+      "id": "95275790-d5dd-4191-bc58-44b8764974a4",
+      "name": "Webhook",
+      "webhookId": "bireysel_kurumsal_ayrilma_idp_test_001"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d77db89d-027b-4d80-a134-f330d32e43c0",
+              "name": "file",
+              "value": "={{ $json.file || $json.body.file }}",
+              "type": "string"
+            },
+            {
+              "id": "c67103df-4828-4418-beda-7f7d997c1070",
+              "name": "referenceKey",
+              "value": "={{ $json.referenceKey || $json.body.referenceKey }}",
+              "type": "string"
+            },
+            {
+              "id": "0ff31a4d-4885-4202-89c8-c86685ebcf71",
+              "name": "callbackUrl",
+              "value": "={{ $json.callbackUrl || $json.body.callbackUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3008,
+        176
+      ],
+      "id": "1281af0e-222e-4e76-8651-3eb671459a46",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'processing', message: 'Request accepted' }) }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -2848,
+        176
+      ],
+      "id": "3810b7ec-8a25-407b-8481-bf79c22bc250",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.60:8002/api/v1/extract/text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "LiteLLM-API-Key",
+              "value": "sk-w-EkpcaJXQfyu9uaA8rSJg"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json; charset=UTF-8"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"file\": \"{{ $json.file }}\",\n  \"ocr_tool\": \"vlm\",\n  \"promptName\": \"bireysel_kurumsal_ayrilma\"\n}",
+        "options": {
+          "timeout": 40000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -2704,
+        176
+      ],
+      "id": "216ea42f-0bee-4cd3-9a61-045cf8688d6f",
+      "name": "OCR Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2981bb4e-9735-441f-85fd-193904835cfb",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "7f9ad227-0cf6-44e8-a991-aaa0cfb8b00e",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2480,
+        176
+      ],
+      "id": "c6b6622c-384a-40b7-bc85-0d33cd038f84",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.60:8002/api/v1/extract/text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "LiteLLM-API-Key",
+              "value": "sk-w-EkpcaJXQfyu9uaA8rSJg"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json; charset=UTF-8"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"file\": \"{{ $('Edit Fields').item.json.file }}\",\n  \"ocr_tool\": \"lighton\",\n  \"promptName\": \"bireysel_kurumsal_ayrilma\"\n}",
+        "options": {
+          "timeout": 40000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -2240,
+        304
+      ],
+      "id": "d6766abb-881a-4f6f-b5e5-3256ae2ba216",
+      "name": "Fallback OCR Request(Lighton)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.60:8006/scan-qr",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"base64_data\": \"{{ $('Edit Fields').item.json.file }}\"\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1968,
+        176
+      ],
+      "id": "e7964cac-796a-4e93-ab03-94d12761858e",
+      "name": "QR Reader Service",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "vlm_text_assign",
+              "name": "vlm_text",
+              "value": "={{ ($('If').item.json.text || $('Fallback OCR Request(Lighton)').item.json.text || '').split('\\nFULL_TEXT_OCR:')[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "qr_data_assign",
+              "name": "qr_data",
+              "value": "={{ $json.qr_prompt_text || $json.qr_data || $json.data || $json.result || $json.text || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "raw_ocr_text_assign",
+              "name": "raw_ocr_text",
+              "value": "={{ (($('If').item.json.text || $('Fallback OCR Request(Lighton)').item.json.text || '').split('\\nFULL_TEXT_OCR:')[1] || '').trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1696,
+        176
+      ],
+      "id": "029b04f1-23d9-4701-a138-bcbb2497c840",
+      "name": "Prepare LLM Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fixTurkish = (str) => {\n  if (!str || typeof str !== 'string') return str;\n  return str\n    .replace(/\\u964c/g, '\\u0130')\n    .replace(/\\u8266/g, '\\u015e')\n    .replace(/\\u813a/g, '\\u00dc')\n    .replace(/\\u81d1/g, '\\u011e')\n    .replace(/\\u8c0b/g, '\\u0131')\n    .replace(/\\u7709/g, '\\u00fc')\n    .replace(/\\u679a/g, '\\u00f6')\n    .replace(/\\u83bd/g, '\\u00e7')\n    .replace(/\\u8267/g, '\\u015f')\n    .replace(/\\u81d2/g, '\\u011f')\n    .replace(/\\u8130/g, '\\u00d6')\n    .replace(/\\u811f/g, '\\u00c7')\n    .replace(/\\u8117/g, '\\u00c2')\n    .replace(/\\u8292/g, '\\u00e2');\n};\n\nconst item = $input.item.json;\nconst result = { ...item };\n\n// API structured_data.output döndürüyor, önce onu output'a kopyala\nif (result.structured_data && result.structured_data.output) {\n  result.output = result.structured_data.output;\n  delete result.structured_data;\n}\n\n// Yeni format: output objesi içinde düz key-value yapısı\nif (result.output && typeof result.output === 'object') {\n  const fixedOutput = {};\n  for (const [key, value] of Object.entries(result.output)) {\n    fixedOutput[fixTurkish(key)] = fixTurkish(value);\n  }\n  result.output = fixedOutput;\n}\n\nreturn { json: result };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1536,
+        176
+      ],
+      "id": "0b116e01-d1af-45ea-9b73-33004b55164d",
+      "name": "Fix OCR Encoding"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.60:8002/api/v1/convert/structured",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "LiteLLM-API-Key",
+              "value": "sk-w-EkpcaJXQfyu9uaA8rSJg"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json; charset=UTF-8"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "=VLM_OUTPUT:\n{{ $json.vlm_text }}\n\nQR_DECODED_DATA:\n{{ $json.qr_data }}\n\nFULL_TEXT_OCR:\n{{ $json.raw_ocr_text }}"
+            },
+            {
+              "name": "schemaName",
+              "value": "bireysel_kurumsal_ayrilma_schema"
+            },
+            {
+              "name": "text_mode",
+              "value": "allianz-text"
+            },
+            {
+              "name": "promptName",
+              "value": "bireysel_kurumsal_ayrilma_structured"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 40000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1376,
+        176
+      ],
+      "id": "198c450b-46c8-4c96-a31c-f6bdf020318c",
+      "name": "Convert/structured",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fixTurkish = (str) => {\n  if (!str || typeof str !== 'string') return str;\n  return str\n    .replace(/\\u964c/g, '\\u0130')\n    .replace(/\\u8266/g, '\\u015e')\n    .replace(/\\u813a/g, '\\u00dc')\n    .replace(/\\u81d1/g, '\\u011e')\n    .replace(/\\u8c0b/g, '\\u0131')\n    .replace(/\\u7709/g, '\\u00fc')\n    .replace(/\\u679a/g, '\\u00f6')\n    .replace(/\\u83bd/g, '\\u00e7')\n    .replace(/\\u8267/g, '\\u015f')\n    .replace(/\\u81d2/g, '\\u011f')\n    .replace(/\\u8130/g, '\\u00d6')\n    .replace(/\\u811f/g, '\\u00c7')\n    .replace(/\\u8117/g, '\\u00c2')\n    .replace(/\\u8292/g, '\\u00e2')\n    // Ek bozuk karakterler\n    .replace(/\\u9aaa/g, '\\u011e')\n    .replace(/\\u9675/g, '\\u0131')\n    .replace(/\\u9685/g, '\\u00fc')\n    .replace(/\\u967f/g, '\\u00f6')\n    .replace(/\\u967e/g, '\\u00e7')\n    .replace(/\\u9690/g, '\\u015f')\n    .replace(/\\u968f/g, '\\u011f')\n    .replace(/\\u9676/g, '\\u00d6')\n    .replace(/\\u9677/g, '\\u00c7')\n    .replace(/\\u9697/g, '\\u00dc')\n    .replace(/\\u9694/g, '\\u015e')\n    .replace(/\\u9693/g, '\\u0130');\n};\n\nconst item = $input.item.json;\nconst result = { ...item };\n\n// API structured_data.output döndürüyor, önce onu output'a kopyala\nif (result.structured_data && result.structured_data.output) {\n  result.output = result.structured_data.output;\n  delete result.structured_data;\n}\n\n// Yeni format: output objesi içinde düz key-value yapısı\nif (result.output && typeof result.output === 'object') {\n  const fixedOutput = {};\n  for (const [key, value] of Object.entries(result.output)) {\n    fixedOutput[fixTurkish(key)] = fixTurkish(value);\n  }\n  result.output = fixedOutput;\n}\n\nreturn { json: result };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1152,
+        176
+      ],
+      "id": "2faaa272-70d3-4792-8c01-8b014bcda812",
+      "name": "Fix Structured Encoding"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Belirli alanları string'e zorla (Hakediş Oranları ve TCKN)\n// Diğer alanlar (boolean flag'ler) olduğu gibi kalır\nconst stringFields = [\n  \"Hakediş Oran - Katılımcı\",\n  \"Hakediş Oran - İşveren\",\n  \"Kimlik kartından TCKN\"\n];\n\nconst item = $input.item.json;\nconst result = { ...item };\n\nif (result.output && typeof result.output === 'object') {\n  for (const field of stringFields) {\n    if (result.output[field] !== null && result.output[field] !== undefined) {\n      // Float ise tam sayıya çevir (100.0 -> \"100\")\n      let val = result.output[field];\n      if (typeof val === 'number') {\n        val = Number.isInteger(val) ? val.toString() : val.toString();\n      } else {\n        val = String(val);\n      }\n      result.output[field] = val;\n    }\n  }\n}\n\nreturn { json: result };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -736,
+        176
+      ],
+      "id": "5b415ed6-ce93-4147-9e70-9e38cbc465c9",
+      "name": "Fix Types"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "690d54db-622a-422c-8848-0285dbcda2f1",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "object"
+            },
+            {
+              "id": "company_assign",
+              "name": "Company",
+              "value": "GENAI",
+              "type": "string"
+            },
+            {
+              "id": "refkey_assign",
+              "name": "ReferenceKey",
+              "value": "={{ $('Edit Fields').item.json.referenceKey }}",
+              "type": "string"
+            },
+            {
+              "id": "b14a212d-8a95-4d64-95c9-caf78e934bd3",
+              "name": "callbackUrl",
+              "value": "={{ $('Edit Fields').item.json.callbackUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -944,
+        176
+      ],
+      "id": "c0cc91d3-b3f8-476d-a4a0-f386f85c01ad",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b5735362-82dd-4a7f-baa0-6c851bb960bd",
+              "leftValue": "={{ $json?.callbackUrl }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -512,
+        176
+      ],
+      "id": "d5895c68-0386-47cb-9cec-155954d95095",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.callbackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ referenceKey: $json.ReferenceKey, output: $json.output, Company: $json.Company }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -240,
+        160
+      ],
+      "id": "875d70ca-6b00-4647-a3bb-e4820bac3f43",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "66b35669-5ea8-420c-af80-6de4174bdbe1",
+              "name": "referenceKey",
+              "value": "={{ $json.ReferenceKey }}",
+              "type": "string"
+            },
+            {
+              "id": "company_assign2",
+              "name": "Company",
+              "value": "={{ $json.Company }}",
+              "type": "string"
+            },
+            {
+              "id": "d5094dcd-ce4b-41b0-888b-7631da385a4c",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        320
+      ],
+      "id": "05dda25e-90e6-47dc-837d-72a9fea90e0d",
+      "name": "Edit Fields2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "OCR Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OCR Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "QR Reader Service",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback OCR Request(Lighton)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback OCR Request(Lighton)": {
+      "main": [
+        [
+          {
+            "node": "QR Reader Service",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "QR Reader Service": {
+      "main": [
+        [
+          {
+            "node": "Prepare LLM Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare LLM Input": {
+      "main": [
+        [
+          {
+            "node": "Fix OCR Encoding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix OCR Encoding": {
+      "main": [
+        [
+          {
+            "node": "Convert/structured",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert/structured": {
+      "main": [
+        [
+          {
+            "node": "Fix Structured Encoding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Structured Encoding": {
+      "main": [
+        [
+          {
+            "node": "Fix Types",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Types": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "527d6c11-35cf-4686-bba0-c10966daa245",
+  "meta": {
+    "instanceId": "558d88703fb65b2d0e44613bc35916258b0f0bf983c5d4730c00c424b77ca36a"
+  },
+  "id": "QeIQQP807ZsOkF8W",
+  "tags": []
+}

@@ -1,6 +1,6 @@
 import logging
 
-from core.config import SERVICE_DEBUG
+from iban_matcher.core.config import SERVICE_DEBUG
 
 logger = logging.getLogger("uvicorn.error")
 

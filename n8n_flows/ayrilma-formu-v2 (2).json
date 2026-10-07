@@ -1,0 +1,277 @@
+{
+  "name": "ayrilma-formu-v2",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ayrilma-iban-matcher-v2",
+        "options": {
+          "responseData": "={\n  \"status\": \"processing\",\n  \"message\": \"Request accepted\"\n}"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2624,
+        880
+      ],
+      "id": "9c207259-4a7d-49c3-9fc9-553331054e63",
+      "name": "Webhook",
+      "webhookId": "95c694ce-06c5-4d7f-8a54-eb84e299e5e4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2ef43663-c8c1-49cd-b118-7eee054d46e1",
+              "name": "file",
+              "value": "={{ (($json.body && $json.body.file) || $json.file || '').toString() }}",
+              "type": "string"
+            },
+            {
+              "id": "89b90cb8-9439-4b65-8185-e3ce9134fedd",
+              "name": "referenceKey",
+              "value": "={{ ($json.body && $json.body.referenceKey) || $json.referenceKey }}",
+              "type": "string"
+            },
+            {
+              "id": "9154c281-6d35-4464-a08f-72fb9d796576",
+              "name": "callbackUrl",
+              "value": "={{ ($json.body && $json.body.callbackUrl) || $json.callbackUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "6c03c6eb-77ce-4ee5-adbe-6e986fe169d9",
+              "name": "distanceThreshold",
+              "value": "={{ Number(($json.body && $json.body.distanceThreshold) || $json.distanceThreshold || 2) }}",
+              "type": "number"
+            },
+            {
+              "id": "a5d4ee70-ac3b-4026-bb27-27f6345b2ea2",
+              "name": "debug",
+              "value": "={{ ($json.body && $json.body.debug) || $json.debug || false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "c0eef77d-b5ad-4ae1-8c6d-0a82454daffc",
+              "name": "pageRange",
+              "value": "={{ ($json.body && $json.body.pageRange) || $json.pageRange || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2848,
+        880
+      ],
+      "id": "5b40f346-9194-4868-955e-2b0390e6888d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const MAGIC = [\n  { prefix: 'JVBERi', mime: 'application/pdf', kind: 'pdf' },\n  { prefix: '/9j/', mime: 'image/jpeg', kind: 'image' },\n  { prefix: 'iVBORw0KGgo', mime: 'image/png', kind: 'image' },\n];\n\nfunction kindFromMime(mime) {\n  const value = String(mime || '').toLowerCase();\n  if (value.includes('pdf')) return 'pdf';\n  if (value.startsWith('image/')) return 'image';\n  return 'unknown';\n}\n\nconst item = $input.item.json;\nlet file = String(item.file || '').trim();\nlet headerMime = '';\nlet payload = file;\n\nif (file.startsWith('data:') && file.includes(',')) {\n  const comma = file.indexOf(',');\n  const header = file.slice(0, comma);\n  payload = file.slice(comma + 1).trim();\n  headerMime = header.split(';')[0].replace(/^data:/, '').trim().toLowerCase();\n}\n\nconst cleaned = payload.replace(/\\s+/g, '');\nlet detected = null;\nfor (const magic of MAGIC) {\n  if (cleaned.startsWith(magic.prefix)) {\n    detected = magic;\n    break;\n  }\n}\n\nconst headerIsKnown = headerMime.includes('pdf') || headerMime.startsWith('image/');\nconst mime = detected ? detected.mime : (headerIsKnown ? headerMime : '');\nconst fileKind = detected ? detected.kind : kindFromMime(mime);\nconst finalMime = mime || 'application/octet-stream';\nconst normalizedFile = cleaned ? `data:${finalMime};base64,${cleaned}` : file;\n\nreturn {\n  json: {\n    ...item,\n    file: normalizedFile,\n    fileKind,\n    mimeType: finalMime,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3072,
+        880
+      ],
+      "id": "32562833-fe53-424f-8c54-3f5613dceb47",
+      "name": "DetectMime"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2aeebc14-e2eb-4f34-a7d7-3fb1679ccb1b",
+              "leftValue": "={{ $json.fileKind }}",
+              "rightValue": "pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3296,
+        880
+      ],
+      "id": "b5805325-879d-490b-8c16-920780449add",
+      "name": "If Pdf"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/pdf/extract-pages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"file\": \"{{ $json.file }}\",\n  \"page_range\": \"{{ $('Edit Fields').item.json.pageRange }}\",\n  \"reference_key\": \"{{ $('Edit Fields').item.json.referenceKey }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        1024
+      ],
+      "id": "af8ffb06-5b6d-44f0-920c-b8fc524affa8",
+      "name": "Extract Pages",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/predict",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields').item.json.referenceKey }}\",\n  \"file_base64\": \"{{ $json.file }}\",\n  \"distance_threshold\": {{ $('Edit Fields').item.json.distanceThreshold }},\n  \"debug\": {{ $('Edit Fields').item.json.debug }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4176,
+        880
+      ],
+      "id": "9ed88a5e-fff9-4c92-8b1c-294a22e86d25",
+      "name": "Predict",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Edit Fields').item.json.callbackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"referenceKey\": \"{{ $('Edit Fields').item.json.referenceKey }}\",\n  \"output\": {{ JSON.stringify($json.output !== undefined && $json.output !== null ? $json.output : { error: $json.detail || $json.message || 'request_failed' }) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4400,
+        880
+      ],
+      "id": "64cda79d-1f96-4120-8564-529d119f223e",
+      "name": "Callback"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "DetectMime",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DetectMime": {
+      "main": [
+        [
+          {
+            "node": "If Pdf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Pdf": {
+      "main": [
+        [
+          {
+            "node": "Extract Pages",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Predict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Pages": {
+      "main": [
+        [
+          {
+            "node": "Predict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Predict": {
+      "main": [
+        [
+          {
+            "node": "Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5e4ca402-d0cf-4312-8bd9-085dccbfa24b",
+  "meta": {
+    "instanceId": "3e96f494ffa339acc17da28b5aafd0b8ef8bcfde20da45ea9e9ddc3141d812ae"
+  },
+  "nodeGroups": [],
+  "id": "akRVhGkaSfqXmJRD",
+  "tags": []
+}

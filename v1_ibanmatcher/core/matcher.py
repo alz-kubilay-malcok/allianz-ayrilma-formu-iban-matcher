@@ -5,20 +5,20 @@ import os
 import re
 import time
 
-from core.config import DEBUG_IMAGE_SAVE_DIR, SERVICE_DEBUG
-from core.errors import ServiceError
-from core.files import decode_file_data
-from core.iban import (
+from iban_matcher.core.config import DEBUG_IMAGE_SAVE_DIR, SERVICE_DEBUG
+from iban_matcher.core.errors import ServiceError
+from iban_matcher.core.files import decode_file_data
+from iban_matcher.core.iban import (
     check_iban_legitimacy,
     clean_iban_candidate,
     compare_ibans,
     find_pages_with_text,
     fix_ocr_errors,
 )
-from core.logging import log
-from core.ocr import extract_markdown_and_page_images
-from core.prompts import KURUMSAL_PROMPT, PROMPT, SYSTEM_PROMPT, iban_SCHEMA, kurumsal_iban_SCHEMA
-from core.vlm import send_ai_req_async
+from iban_matcher.core.logging import log
+from iban_matcher.core.ocr import extract_markdown_and_page_images
+from iban_matcher.core.prompts import KURUMSAL_PROMPT, PROMPT, SYSTEM_PROMPT, iban_SCHEMA, kurumsal_iban_SCHEMA
+from iban_matcher.core.vlm import send_ai_req_async
 
 
 def save_data_url_image(data_url: str, page_index: int) -> str:
