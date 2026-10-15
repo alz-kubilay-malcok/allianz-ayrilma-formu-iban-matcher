@@ -131,8 +131,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3520,
-        1024
+        3744,
+        736
       ],
       "id": "af8ffb06-5b6d-44f0-920c-b8fc524affa8",
       "name": "Extract Pages",
@@ -267,7 +267,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "5e4ca402-d0cf-4312-8bd9-085dccbfa24b",
+  "versionId": "ca6e1497-03e3-4e05-a2b9-dbc2ede65663",
   "meta": {
     "instanceId": "3e96f494ffa339acc17da28b5aafd0b8ef8bcfde20da45ea9e9ddc3141d812ae"
   },
