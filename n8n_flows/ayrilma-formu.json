@@ -1,22 +1,122 @@
 {
-  "name": "ayrilma-formu-v3",
+  "name": "ayrilma-formu",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "bireysel_kurumsal_ayrilma_IDP_test",
+        "path": "atf-v1",
         "responseMode": "responseNode",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -3232,
-        176
+        -3440,
+        368
       ],
-      "id": "95275790-d5dd-4191-bc58-44b8764974a4",
+      "id": "dc6635e5-f09a-4bfe-98bf-195d571b9b28",
       "name": "Webhook",
-      "webhookId": "bireysel_kurumsal_ayrilma_idp_test_001"
+      "webhookId": "8b20ae58-0f6b-4f88-9f73-44494174d104"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "749085f2-0f7d-46e4-b428-5f9c628a63ac",
+                    "leftValue": "={{ String(($json.body && $json.body.formType) || $json.formType || '').trim().toUpperCase() }}",
+                    "rightValue": "V1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "V1"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3e331358-72d9-47c5-999a-afd6803a9697",
+                    "leftValue": "={{ String(($json.body && $json.body.formType) || $json.formType || '').trim().toUpperCase() }}",
+                    "rightValue": "V2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "V2"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Gecersiz formType"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -3216,
+        368
+      ],
+      "id": "64821ce0-cd18-4d25-baae-f81bc26f5511",
+      "name": "formType Switch"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'error', message: 'formType V1 veya V2 olmali' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -2992,
+        944
+      ],
+      "id": "707bcf47-c7b8-4e3a-849e-c5fcf5b6c695",
+      "name": "Respond Gecersiz formType"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'processing', message: 'Request accepted' }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -2992,
+        720
+      ],
+      "id": "16ebd3f5-36f4-48b9-8ff2-a462a40a0da3",
+      "name": "Respond to Webhook (V1)"
     },
     {
       "parameters": {
@@ -47,10 +147,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -3008,
-        176
+        -2768,
+        16
       ],
-      "id": "1281af0e-222e-4e76-8651-3eb671459a46",
+      "id": "32c09e81-b2fd-4834-bd78-5970aecebb99",
       "name": "Edit Fields"
     },
     {
@@ -64,10 +164,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        -2848,
-        176
+        -2608,
+        16
       ],
-      "id": "3810b7ec-8a25-407b-8481-bf79c22bc250",
+      "id": "ad1857ff-93ae-4c67-b181-0968b8ea9ad6",
       "name": "Respond to Webhook"
     },
     {
@@ -97,10 +197,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        -2704,
-        176
+        -2464,
+        16
       ],
-      "id": "216ea42f-0bee-4cd3-9a61-045cf8688d6f",
+      "id": "ebc2d726-1cc0-4fed-870f-49ff618e43c1",
       "name": "OCR Request"
     },
     {
@@ -141,10 +241,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -2480,
-        176
+        -2240,
+        16
       ],
-      "id": "c6b6622c-384a-40b7-bc85-0d33cd038f84",
+      "id": "bb742401-75ca-40f4-9111-d7a53db9c219",
       "name": "If"
     },
     {
@@ -174,10 +274,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        -2240,
-        304
+        -2000,
+        144
       ],
-      "id": "d6766abb-881a-4f6f-b5e5-3256ae2ba216",
+      "id": "e94d5c24-b66f-4958-95dc-9ab30cf7c3f9",
       "name": "Fallback OCR Request(Lighton)"
     },
     {
@@ -194,10 +294,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        -1968,
-        176
+        -1728,
+        16
       ],
-      "id": "e7964cac-796a-4e93-ab03-94d12761858e",
+      "id": "74c2600c-4782-4e8b-9578-8beddc43da9e",
       "name": "QR Reader Service",
       "onError": "continueRegularOutput"
     },
@@ -230,10 +330,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -1696,
-        176
+        -1456,
+        16
       ],
-      "id": "029b04f1-23d9-4701-a138-bcbb2497c840",
+      "id": "1aedb018-c7a7-4fe1-a7c4-40e9820eea71",
       "name": "Prepare LLM Input"
     },
     {
@@ -243,10 +343,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1536,
-        176
+        -1296,
+        16
       ],
-      "id": "0b116e01-d1af-45ea-9b73-33004b55164d",
+      "id": "81968e89-d17c-49fc-900f-e09ef3843080",
       "name": "Fix OCR Encoding"
     },
     {
@@ -294,10 +394,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -1376,
-        176
+        -1136,
+        16
       ],
-      "id": "198c450b-46c8-4c96-a31c-f6bdf020318c",
+      "id": "3ab80c69-2ba1-4c43-aa8f-d1732b274111",
       "name": "Convert/structured",
       "onError": "continueRegularOutput"
     },
@@ -308,10 +408,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1152,
-        176
+        -912,
+        16
       ],
-      "id": "2faaa272-70d3-4792-8c01-8b014bcda812",
+      "id": "da50c189-a6f4-4d27-985c-3e49a6ea135e",
       "name": "Fix Structured Encoding"
     },
     {
@@ -321,10 +421,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -736,
-        176
+        -496,
+        16
       ],
-      "id": "5b415ed6-ce93-4147-9e70-9e38cbc465c9",
+      "id": "72b909ac-00ba-486b-82e1-00561cb1ff38",
       "name": "Fix Types"
     },
     {
@@ -362,10 +462,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -944,
-        176
+        -704,
+        16
       ],
-      "id": "c0cc91d3-b3f8-476d-a4a0-f386f85c01ad",
+      "id": "8fa9928a-81c9-4e69-9cca-d6d9eff2bcf2",
       "name": "Edit Fields1"
     },
     {
@@ -396,10 +496,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -512,
-        176
+        -272,
+        16
       ],
-      "id": "d5895c68-0386-47cb-9cec-155954d95095",
+      "id": "b2107a7b-6540-4993-ab96-958c25591681",
       "name": "If1"
     },
     {
@@ -423,10 +523,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -240,
-        160
+        0,
+        0
       ],
-      "id": "875d70ca-6b00-4647-a3bb-e4820bac3f43",
+      "id": "7d234e96-b822-4d9f-9d0e-ec955946d32f",
       "name": "HTTP Request1"
     },
     {
@@ -458,26 +558,180 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -240,
-        320
+        0,
+        160
       ],
-      "id": "05dda25e-90e6-47dc-837d-72a9fea90e0d",
+      "id": "94ef06e1-20d0-4302-ac44-5d5ff73cd060",
       "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2ef43663-c8c1-49cd-b118-7eee054d46e1",
+              "name": "file",
+              "value": "={{ (($json.body && $json.body.file) || $json.file || '').toString() }}",
+              "type": "string"
+            },
+            {
+              "id": "89b90cb8-9439-4b65-8185-e3ce9134fedd",
+              "name": "referenceKey",
+              "value": "={{ ($json.body && $json.body.referenceKey) || $json.referenceKey }}",
+              "type": "string"
+            },
+            {
+              "id": "9154c281-6d35-4464-a08f-72fb9d796576",
+              "name": "callbackUrl",
+              "value": "={{ ($json.body && $json.body.callbackUrl) || $json.callbackUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "6c03c6eb-77ce-4ee5-adbe-6e986fe169d9",
+              "name": "distanceThreshold",
+              "value": "={{ Number(($json.body && $json.body.distanceThreshold) || $json.distanceThreshold || 2) }}",
+              "type": "number"
+            },
+            {
+              "id": "a5d4ee70-ac3b-4026-bb27-27f6345b2ea2",
+              "name": "debug",
+              "value": "={{ ($json.body && $json.body.debug) || $json.debug || false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "c0eef77d-b5ad-4ae1-8c6d-0a82454daffc",
+              "name": "pageRange",
+              "value": "={{ ($json.body && $json.body.pageRange) || $json.pageRange || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2768,
+        720
+      ],
+      "id": "309769b4-e041-4958-8a15-599b6b34480e",
+      "name": "Edit Fields (V1)"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const MAGIC = [\n  { prefix: 'JVBERi', mime: 'application/pdf', kind: 'pdf' },\n  { prefix: '/9j/', mime: 'image/jpeg', kind: 'image' },\n  { prefix: 'iVBORw0KGgo', mime: 'image/png', kind: 'image' },\n];\n\nfunction kindFromMime(mime) {\n  const value = String(mime || '').toLowerCase();\n  if (value.includes('pdf')) return 'pdf';\n  if (value.startsWith('image/')) return 'image';\n  return 'unknown';\n}\n\nconst item = $input.item.json;\nlet file = String(item.file || '').trim();\nlet headerMime = '';\nlet payload = file;\n\nif (file.startsWith('data:') && file.includes(',')) {\n  const comma = file.indexOf(',');\n  const header = file.slice(0, comma);\n  payload = file.slice(comma + 1).trim();\n  headerMime = header.split(';')[0].replace(/^data:/, '').trim().toLowerCase();\n}\n\nconst cleaned = payload.replace(/\\s+/g, '');\nlet detected = null;\nfor (const magic of MAGIC) {\n  if (cleaned.startsWith(magic.prefix)) {\n    detected = magic;\n    break;\n  }\n}\n\nconst headerIsKnown = headerMime.includes('pdf') || headerMime.startsWith('image/');\nconst mime = detected ? detected.mime : (headerIsKnown ? headerMime : '');\nconst fileKind = detected ? detected.kind : kindFromMime(mime);\nconst finalMime = mime || 'application/octet-stream';\nconst normalizedFile = cleaned ? `data:${finalMime};base64,${cleaned}` : file;\n\nreturn {\n  json: {\n    ...item,\n    file: normalizedFile,\n    fileKind,\n    mimeType: finalMime,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2544,
+        720
+      ],
+      "id": "709e5df4-da9a-4015-a278-e9cfd6fcf5da",
+      "name": "DetectMime"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2aeebc14-e2eb-4f34-a7d7-3fb1679ccb1b",
+              "leftValue": "={{ $json.fileKind }}",
+              "rightValue": "pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2320,
+        720
+      ],
+      "id": "7ace065d-218c-46e7-857f-78904c672ef2",
+      "name": "If Pdf"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/pdf/extract-pages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"file\": \"{{ $json.file }}\",\n  \"page_range\": \"{{ $('Edit Fields (V1)').item.json.pageRange }}\",\n  \"reference_key\": \"{{ $('Edit Fields (V1)').item.json.referenceKey }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1872,
+        576
+      ],
+      "id": "f495158f-1310-4463-a377-0c1fd717eff3",
+      "name": "Extract Pages",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/predict",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields (V1)').item.json.referenceKey }}\",\n  \"file_base64\": \"{{ $json.file }}\",\n  \"distance_threshold\": {{ $('Edit Fields (V1)').item.json.distanceThreshold }},\n  \"debug\": {{ $('Edit Fields (V1)').item.json.debug }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1440,
+        720
+      ],
+      "id": "6eb56b6d-2cb8-43a4-ba25-a8ad7aba5a3f",
+      "name": "Predict",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Edit Fields (V1)').item.json.callbackUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"referenceKey\": \"{{ $('Edit Fields (V1)').item.json.referenceKey }}\",\n  \"output\": {{ JSON.stringify($json.output !== undefined && $json.output !== null ? $json.output : { error: $json.detail || $json.message || 'request_failed' }) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1216,
+        720
+      ],
+      "id": "24b1b315-485b-46ee-baaf-8d60939fe1d6",
+      "name": "Callback"
     }
   ],
   "pinData": {},
   "connections": {
-    "Webhook": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Edit Fields": {
       "main": [
         [
@@ -634,16 +888,125 @@
           }
         ]
       ]
+    },
+    "Edit Fields (V1)": {
+      "main": [
+        [
+          {
+            "node": "DetectMime",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DetectMime": {
+      "main": [
+        [
+          {
+            "node": "If Pdf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Pdf": {
+      "main": [
+        [
+          {
+            "node": "Extract Pages",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Predict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Pages": {
+      "main": [
+        [
+          {
+            "node": "Predict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Predict": {
+      "main": [
+        [
+          {
+            "node": "Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "formType Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "formType Switch": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook (V1)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Gecersiz formType",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook (V1)": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields (V1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "bdb58d60-d57b-4842-b7e4-2c5fc6d31977",
+  "versionId": "e42b3e4f-e37e-4ec9-8821-a45135727ba7",
   "meta": {
     "instanceId": "558d88703fb65b2d0e44613bc35916258b0f0bf983c5d4730c00c424b77ca36a"
   },
-  "id": "QeIQQP807ZsOkF8W",
+  "id": "sQNGnqH4GQwUYnoA",
   "tags": []
 }

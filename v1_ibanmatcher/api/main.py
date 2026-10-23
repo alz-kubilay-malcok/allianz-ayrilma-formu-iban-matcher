@@ -1,11 +1,11 @@
-import sqlite3
 from typing import Optional
 
 from fastapi import FastAPI, Query
 
-from iban_matcher.api.routers.pdf import router as pdf_router
-from iban_matcher.api.routers.predict import router as predict_router
-from iban_matcher.core.config import DB_PATH
+from api.routers.pdf import router as pdf_router
+from api.routers.predict import router as predict_router
+from api.schemas import WorkflowLogRequest
+from core.db import log_workflow_event, query_requests, query_workflow_events
 
 app = FastAPI(
     title="IBAN Matcher API",
@@ -22,29 +22,33 @@ def health():
 
 
 @app.get("/logs")
-def get_logs(
+async def get_logs(
     reference_key: Optional[str] = Query(default=None),
     limit: int = Query(default=50, le=500),
     include_file: bool = Query(default=False),
 ):
-    """Query request logs from SQLite. Set include_file=true to get base64 data."""
-    try:
-        conn = sqlite3.connect(DB_PATH, check_same_thread=False)
-        conn.row_factory = sqlite3.Row
-        cols = "id, ts, reference_key, endpoint, file_size_bytes, distance_threshold, debug, status, error_detail, duration_ms, response_json"
-        if include_file:
-            cols += ", file_base64"
-        if reference_key:
-            rows = conn.execute(
-                f"SELECT {cols} FROM requests WHERE reference_key = ? ORDER BY id DESC LIMIT ?",
-                (reference_key, limit),
-            ).fetchall()
-        else:
-            rows = conn.execute(
-                f"SELECT {cols} FROM requests ORDER BY id DESC LIMIT ?",
-                (limit,),
-            ).fetchall()
-        conn.close()
-        return [dict(r) for r in rows]
-    except Exception as exc:
-        return {"error": str(exc)}
+    """Query service-level request logs. Set include_file=true to get base64 data."""
+    return await query_requests(reference_key, limit, include_file)
+
+
+@app.get("/logs/workflow")
+async def get_workflow_logs(
+    reference_key: Optional[str] = Query(default=None),
+    limit: int = Query(default=100, le=500),
+):
+    """Query workflow-level event logs pushed by n8n."""
+    return await query_workflow_events(reference_key, limit)
+
+
+@app.post("/log")
+async def log_event(body: WorkflowLogRequest):
+    """Push a workflow event from n8n. Fire-and-forget, always returns 200."""
+    await log_workflow_event(
+        reference_key=body.reference_key,
+        form_type=body.form_type,
+        step=body.step,
+        status=body.status,
+        detail=body.detail,
+        duration_ms=body.duration_ms,
+    )
+    return {"status": "ok"}

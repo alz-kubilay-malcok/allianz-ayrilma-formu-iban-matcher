@@ -6,3 +6,4 @@ pillow
 pypdf
 pytest
 httpx
+psycopg2-binary

@@ -31,3 +31,12 @@ class ExtractPagesResponse(BaseModel):
     page_count: int
     source_page_count: int
     page_range: str
+
+
+class WorkflowLogRequest(BaseModel):
+    reference_key: str
+    form_type: Optional[str] = None
+    step: str
+    status: str = "info"
+    detail: Optional[dict] = None
+    duration_ms: Optional[int] = None

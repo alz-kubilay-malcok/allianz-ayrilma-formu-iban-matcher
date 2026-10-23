@@ -1,6 +1,20 @@
 ﻿version: "3.9"
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: iban-matcher-pg
+    environment:
+      POSTGRES_USER: iban
+      POSTGRES_PASSWORD: iban
+      POSTGRES_DB: iban_matcher
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql
+    restart: unless-stopped
+
   ayrilma-iban-matcher:
     container_name: ayrilma-iban-matcher
     build:
@@ -10,7 +24,6 @@ services:
       - "8021:8021"
     volumes:
       - ./debug_pages:/app/debug_pages
-      - ./logs:/app/logs
     environment:
       API_BASE_URL: "${API_BASE_URL:-http://10.70.6.60:8000/v1}"
       API_KEY: "${API_KEY:-sk-mqlCgneIdfAOvRvcV_RdRg}"
@@ -18,4 +31,10 @@ services:
       OCR_SERVICE_URL: "${OCR_SERVICE_URL:-http://10.70.6.60:8002/api/v1/extract/text}"
       SERVICE_DEBUG: "${SERVICE_DEBUG:-false}"
       PDF_RENDER_DPI: "${PDF_RENDER_DPI:-300}"
+      DATABASE_URL: "postgresql://iban:iban@postgres:5432/iban_matcher"
+    depends_on:
+      - postgres
     restart: unless-stopped
+
+volumes:
+  pgdata:
