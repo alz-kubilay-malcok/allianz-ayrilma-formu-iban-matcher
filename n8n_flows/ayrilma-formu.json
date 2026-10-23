@@ -728,6 +728,153 @@
       ],
       "id": "24b1b315-485b-46ee-baaf-8d60939fe1d6",
       "name": "Callback"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reference_key\": \"{{ ($json.body && $json.body.referenceKey) || $json.referenceKey || '' }}\",\n  \"form_type\": \"V1\",\n  \"step\": \"webhook_received\",\n  \"status\": \"info\"\n}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2880,
+        720
+      ],
+      "id": "a1000001-0000-4000-8000-000000000001",
+      "name": "Log: V1 Start",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields (V1)').item.json.referenceKey }}\",\n  \"form_type\": \"V1\",\n  \"step\": \"predict\",\n  \"status\": \"info\",\n  \"detail\": {{ $json.output || {} }}\n}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1328,
+        720
+      ],
+      "id": "a1000002-0000-4000-8000-000000000002",
+      "name": "Log: V1 Predict",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields (V1)').item.json.referenceKey }}\",\n  \"form_type\": \"V1\",\n  \"step\": \"callback_sent\",\n  \"status\": \"success\"\n}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1056,
+        720
+      ],
+      "id": "a1000003-0000-4000-8000-000000000003",
+      "name": "Log: V1 Callback",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reference_key\": \"{{ ($json.body && $json.body.referenceKey) || $json.referenceKey || '' }}\",\n  \"form_type\": \"V2\",\n  \"step\": \"webhook_received\",\n  \"status\": \"info\"\n}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2536,
+        16
+      ],
+      "id": "a1000004-0000-4000-8000-000000000004",
+      "name": "Log: V2 Start",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields').item.json.referenceKey }}\",\n  \"form_type\": \"V2\",\n  \"step\": \"ocr_complete\",\n  \"status\": \"info\"\n}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1592,
+        16
+      ],
+      "id": "a1000005-0000-4000-8000-000000000005",
+      "name": "Log: V2 OCR",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields').item.json.referenceKey }}\",\n  \"form_type\": \"V2\",\n  \"step\": \"convert_structured\",\n  \"status\": \"info\",\n  \"detail\": {{ $json.output || {} }}\n}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1024,
+        16
+      ],
+      "id": "a1000006-0000-4000-8000-000000000006",
+      "name": "Log: V2 Structured",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/log",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields').item.json.referenceKey }}\",\n  \"form_type\": \"V2\",\n  \"step\": \"callback_sent\",\n  \"status\": \"success\"\n}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        160,
+        0
+      ],
+      "id": "a1000007-0000-4000-8000-000000000007",
+      "name": "Log: V2 Callback",
+      "onError": "continueRegularOutput"
     }
   ],
   "pinData": {},
@@ -744,6 +891,17 @@
       ]
     },
     "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Log: V2 Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log: V2 Start": {
       "main": [
         [
           {
@@ -798,6 +956,17 @@
       "main": [
         [
           {
+            "node": "Log: V2 OCR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log: V2 OCR": {
+      "main": [
+        [
+          {
             "node": "Prepare LLM Input",
             "type": "main",
             "index": 0
@@ -828,6 +997,17 @@
       ]
     },
     "Convert/structured": {
+      "main": [
+        [
+          {
+            "node": "Log: V2 Structured",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log: V2 Structured": {
       "main": [
         [
           {
@@ -889,6 +1069,17 @@
         ]
       ]
     },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Log: V2 Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Edit Fields (V1)": {
       "main": [
         [
@@ -944,7 +1135,29 @@
       "main": [
         [
           {
+            "node": "Log: V1 Predict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log: V1 Predict": {
+      "main": [
+        [
+          {
             "node": "Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Callback": {
+      "main": [
+        [
+          {
+            "node": "Log: V1 Callback",
             "type": "main",
             "index": 0
           }
@@ -988,6 +1201,17 @@
       ]
     },
     "Respond to Webhook (V1)": {
+      "main": [
+        [
+          {
+            "node": "Log: V1 Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log: V1 Start": {
       "main": [
         [
           {
