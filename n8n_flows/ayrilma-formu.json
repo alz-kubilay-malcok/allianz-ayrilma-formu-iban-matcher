@@ -756,7 +756,7 @@
         "url": "http://10.70.6.165:8021/log",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields (V1)').item.json.referenceKey }}\",\n  \"form_type\": \"V1\",\n  \"step\": \"predict\",\n  \"status\": \"info\",\n  \"detail\": {{ $json.output || {} }}\n}",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields (V1)').item.json.referenceKey }}\",\n  \"form_type\": \"V1\",\n  \"step\": \"predict\",\n  \"status\": \"info\",\n  \"detail\": {{ JSON.stringify($json.output || {}) }}\n}",
         "options": {
           "timeout": 5000
         }
@@ -840,7 +840,7 @@
         "url": "http://10.70.6.165:8021/log",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields').item.json.referenceKey }}\",\n  \"form_type\": \"V2\",\n  \"step\": \"convert_structured\",\n  \"status\": \"info\",\n  \"detail\": {{ $json.output || {} }}\n}",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields').item.json.referenceKey }}\",\n  \"form_type\": \"V2\",\n  \"step\": \"convert_structured\",\n  \"status\": \"info\",\n  \"detail\": {{ JSON.stringify($json.output || {}) }}\n}",
         "options": {
           "timeout": 5000
         }
