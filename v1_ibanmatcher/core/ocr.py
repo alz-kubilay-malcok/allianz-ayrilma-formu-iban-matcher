@@ -5,11 +5,11 @@ import json
 from urllib import request as urllib_request
 from urllib.error import HTTPError, URLError
 
-from iban_matcher.core.config import OCR_SERVICE_URL, OCR_TIMEOUT_SECONDS, SERVICE_DEBUG
-from iban_matcher.core.errors import ServiceError
-from iban_matcher.core.files import to_data_url
-from iban_matcher.core.logging import log
-from iban_matcher.core.pdf import pdf_to_page_data_urls
+from core.config import OCR_SERVICE_URL, OCR_TIMEOUT_SECONDS, SERVICE_DEBUG
+from core.errors import ServiceError
+from core.files import to_data_url
+from core.logging import log
+from core.pdf import pdf_to_page_data_urls
 
 
 def remove_base64_images(content):

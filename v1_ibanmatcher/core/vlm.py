@@ -3,7 +3,7 @@ import re
 
 from openai import AsyncOpenAI
 
-from iban_matcher.core.config import API_BASE_URL, API_KEY, MODEL_NAME
+from core.config import API_BASE_URL, API_KEY, MODEL_NAME
 
 _client = None
 

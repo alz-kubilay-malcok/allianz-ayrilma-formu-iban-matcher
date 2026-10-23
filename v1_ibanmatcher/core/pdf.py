@@ -8,9 +8,9 @@ from dataclasses import dataclass
 from pypdf import PdfReader, PdfWriter
 from pypdf.errors import PdfReadError
 
-from iban_matcher.core.config import PDF_RENDER_DPI
-from iban_matcher.core.errors import ServiceError
-from iban_matcher.core.files import PDF_MIME, to_data_url
+from core.config import PDF_RENDER_DPI
+from core.errors import ServiceError
+from core.files import PDF_MIME, to_data_url
 
 
 @dataclass(frozen=True)

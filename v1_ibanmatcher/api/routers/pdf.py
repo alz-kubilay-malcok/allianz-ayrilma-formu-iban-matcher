@@ -1,12 +1,12 @@
 from fastapi import APIRouter, HTTPException
 
-from iban_matcher.api.schemas import ExtractPagesRequest, ExtractPagesResponse
-from iban_matcher.core.config import SERVICE_DEBUG
-from iban_matcher.core.db import RequestTimer
-from iban_matcher.core.errors import ServiceError
-from iban_matcher.core.files import decode_file_data
-from iban_matcher.core.logging import log
-from iban_matcher.core.pdf import extracted_pdf_data_url
+from api.schemas import ExtractPagesRequest, ExtractPagesResponse
+from core.config import SERVICE_DEBUG
+from core.db import RequestTimer
+from core.errors import ServiceError
+from core.files import decode_file_data
+from core.logging import log
+from core.pdf import extracted_pdf_data_url
 
 router = APIRouter()
 
