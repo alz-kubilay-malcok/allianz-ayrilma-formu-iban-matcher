@@ -10,6 +10,7 @@ services:
       - "8021:8021"
     volumes:
       - ./debug_pages:/app/debug_pages
+      - ./logs:/app/logs
     environment:
       API_BASE_URL: "${API_BASE_URL:-http://10.70.6.60:8000/v1}"
       API_KEY: "${API_KEY:-sk-mqlCgneIdfAOvRvcV_RdRg}"

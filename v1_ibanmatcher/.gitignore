@@ -6,5 +6,6 @@ __pycache__/
 venv/
 .env
 debug_pages/
+logs/
 tests/data/
 .DS_Store
