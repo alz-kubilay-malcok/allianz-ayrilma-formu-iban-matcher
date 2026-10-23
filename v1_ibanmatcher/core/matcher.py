@@ -13,7 +13,6 @@ from iban_matcher.core.iban import (
     clean_iban_candidate,
     compare_ibans,
     find_pages_with_text,
-    fix_ocr_errors,
 )
 from iban_matcher.core.logging import log
 from iban_matcher.core.ocr import extract_markdown_and_page_images
@@ -165,12 +164,12 @@ async def process_base64_file(
         )
         log("info", reference_key, "VLM results: %s", iban_qa_results)
         if iban_qa_results.get("IBAN1"):
-            cleaned = re.sub(r"\s", "", fix_ocr_errors(iban_qa_results["IBAN1"]))
-            if check_iban_legitimacy(cleaned) and not digital_ibans:
+            cleaned = clean_iban_candidate(iban_qa_results["IBAN1"])
+            if cleaned and not digital_ibans:
                 digital_ibans.append(cleaned)
         if iban_qa_results.get("IBAN2"):
-            cleaned = re.sub(r"\s", "", fix_ocr_errors(iban_qa_results["IBAN2"]))
-            if check_iban_legitimacy(cleaned) and not boxed_ibans:
+            cleaned = clean_iban_candidate(iban_qa_results["IBAN2"])
+            if cleaned and not boxed_ibans:
                 boxed_ibans.append(cleaned)
         log(
             "info",

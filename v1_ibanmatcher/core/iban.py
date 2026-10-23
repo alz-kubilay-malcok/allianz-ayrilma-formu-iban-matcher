@@ -52,9 +52,8 @@ def fix_ocr_errors(text):
 def check_iban_legitimacy(iban):
     if not iban:
         return False
-    if 16 <= len(iban) <= 31:
-        if sum(1 for char in iban if char.isalpha()) > 4:
-            return False
+    # Türk IBAN'ı: TR + 24 hane (2 check digit + 22 bank/hesap), tamamı rakam
+    if len(iban) == 26 and iban.startswith("TR") and iban[2:].isdigit():
         return True
     return False
 
