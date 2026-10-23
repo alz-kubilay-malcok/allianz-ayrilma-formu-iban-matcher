@@ -10,7 +10,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from iban_matcher.core.config import DB_PATH
+from core.config import DB_PATH
 
 _lock = threading.Lock()
 _conn: Optional[sqlite3.Connection] = None
