@@ -13,4 +13,11 @@ SERVICE_DEBUG = is_true_env(os.getenv("SERVICE_DEBUG", "false"))
 PDF_RENDER_DPI = int(os.getenv("PDF_RENDER_DPI", "300"))
 DEBUG_IMAGE_SAVE_DIR = os.getenv("DEBUG_IMAGE_SAVE_DIR", "debug_pages")
 OCR_TIMEOUT_SECONDS = int(os.getenv("OCR_TIMEOUT_SECONDS", "120"))
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://iban:iban@localhost:5432/iban_matcher")
+
+# PostgreSQL
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_PORT = int(os.getenv("DB_PORT", "5432"))
+DB_USER = os.getenv("DB_USER", "iban")
+DB_PASSWORD = os.getenv("DB_PASSWORD", "iban")
+DB_NAME = os.getenv("DB_NAME", "iban_matcher")
+DATABASE_URL = f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
