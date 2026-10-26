@@ -45,11 +45,12 @@ def parse_page_range(page_range: str | None, source_page_count: int) -> PageRang
         raise ServiceError(400, "page_range must be 1-indexed and greater than 0")
     if start > end:
         raise ServiceError(400, "page_range start must be less than or equal to end")
-    if end > source_page_count:
-        raise ServiceError(
-            400,
-            f"page_range {start}-{end} is outside source page count {source_page_count}",
-        )
+    # pageRange orijinal belgedeki sayfa numarasidir. Dosya zaten kirpilmis geldiyse
+    # aralik bu dosyaya sigmaz; hata degil, dosyanin tamami kullanilir.
+    if source_page_count < 1:
+        raise ServiceError(400, "PDF has no pages")
+    if start > source_page_count or end > source_page_count:
+        return PageRange(1, source_page_count)
     return PageRange(start, end)
 
 

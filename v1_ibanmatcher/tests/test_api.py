@@ -33,13 +33,17 @@ def test_extract_pages_without_mime_header():
     assert body["file"].startswith("data:application/pdf;base64,")
 
 
-def test_extract_pages_invalid_range():
-    pdf_bytes = make_pdf_bytes(3)
+def test_extract_pages_range_outside_file_returns_whole_file():
+    pdf_bytes = make_pdf_bytes(1)
     response = client.post(
         "/pdf/extract-pages",
-        json={"file": _b64(pdf_bytes), "page_range": "8-9"},
+        json={"file": _b64(pdf_bytes), "page_range": "6"},
     )
-    assert response.status_code == 400
+    assert response.status_code == 200
+    body = response.json()
+    assert body["page_count"] == 1
+    assert body["source_page_count"] == 1
+    assert body["page_range"] == "1"
 
 
 def test_extract_pages_rejects_image():

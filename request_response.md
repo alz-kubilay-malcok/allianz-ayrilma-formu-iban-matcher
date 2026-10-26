@@ -25,7 +25,7 @@ IBAN yoksa alan `""` olur.
 
 `file`, `referenceKey`, `callbackUrl`, `formType` zorunlu. `formType` `V1` veya `V2` (`v1` kabul).
 
-`pageRange` yalnız V1: `26` veya `2-5`. Boşsa tüm sayfalar. `distanceThreshold` yoksa 2.
+`pageRange` yalnız V1: `26` veya `2-5`. Boşsa tüm sayfalar. Aralık dosyadaki sayfa sayısından büyükse dosyanın tamamı kullanılır. `distanceThreshold` yoksa 2.
 
 | formType | HTTP | Gövde |
 |---|---|---|

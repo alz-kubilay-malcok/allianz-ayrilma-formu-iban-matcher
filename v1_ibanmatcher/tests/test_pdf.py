@@ -1,9 +1,7 @@
 from io import BytesIO
 
-import pytest
 from pypdf import PdfReader
 
-from core.errors import ServiceError
 from core.pdf import extract_pdf_pages, extracted_pdf_data_url, parse_page_range
 from tests.helpers import make_pdf_bytes
 
@@ -22,10 +20,12 @@ def test_parse_page_range_empty_means_all_pages():
     assert parsed.end == 5
 
 
-def test_parse_page_range_out_of_bounds():
-    with pytest.raises(ServiceError) as exc:
-        parse_page_range("2-9", 5)
-    assert exc.value.status_code == 400
+def test_parse_page_range_outside_file_uses_all_pages():
+    parsed = parse_page_range("6", 1)
+    assert parsed.start == 1
+    assert parsed.end == 1
+    parsed = parse_page_range("2-9", 5)
+    assert parsed.as_string() == "1-5"
 
 
 def test_extract_pages_2_to_4_from_five_page_pdf():

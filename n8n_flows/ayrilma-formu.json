@@ -689,7 +689,7 @@
         "url": "http://10.70.6.165:8021/predict",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields (V1)').item.json.referenceKey }}\",\n  \"file_base64\": \"{{ $json.file }}\",\n  \"distance_threshold\": {{ $('Edit Fields (V1)').item.json.distanceThreshold }},\n  \"debug\": {{ $('Edit Fields (V1)').item.json.debug }}\n}",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields (V1)').item.json.referenceKey }}\",\n  \"file_base64\": \"{{ $json.file || $('DetectMime').item.json.file }}\",\n  \"distance_threshold\": {{ $('Edit Fields (V1)').item.json.distanceThreshold }},\n  \"debug\": {{ $('Edit Fields (V1)').item.json.debug }}\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
