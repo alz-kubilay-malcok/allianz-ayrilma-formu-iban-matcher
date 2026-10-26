@@ -72,10 +72,20 @@ def clean_iban_candidate(candidate):
     return None
 
 
-def compare_ibans(digital_iban: str | None, boxed_iban: str | None, distance_threshold: int):
+def compare_ibans(digital_iban: str | None, boxed_iban: str | None, distance_threshold: int) -> bool:
     if digital_iban and boxed_iban:
         distance = levenshtein_distance(digital_iban[2:], boxed_iban[2:])
         return distance <= distance_threshold
-    if not digital_iban and boxed_iban:
-        return False
-    return None
+    # Kutu yoksa karsilastirma yok. Sistem IBAN'i varsa true: karsi taraf iban1_ai yapistirir.
+    if digital_iban:
+        return True
+    return False
+
+
+def iban_paste_output(is_match, digital_iban: str | None, boxed_iban: str | None) -> dict:
+    """Karşı taraf flag'e göre yapıştırır: true -> iban1_ai, false -> iban2_ai."""
+    return {
+        "iban_match": is_match,
+        "iban1_ai": digital_iban or "",
+        "iban2_ai": boxed_iban or "",
+    }

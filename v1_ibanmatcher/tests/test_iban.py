@@ -2,6 +2,7 @@ from core.iban import (
     check_iban_legitimacy,
     clean_iban_candidate,
     compare_ibans,
+    iban_paste_output,
     levenshtein_distance,
 )
 
@@ -33,5 +34,25 @@ def test_levenshtein_and_match_threshold():
 def test_compare_ibans_missing_sides():
     boxed = "TR330006100519786457841326"
     assert compare_ibans(None, boxed, 2) is False
-    assert compare_ibans(boxed, None, 2) is None
-    assert compare_ibans(None, None, 2) is None
+    assert compare_ibans(boxed, None, 2) is True
+    assert compare_ibans(None, None, 2) is False
+
+
+def test_paste_output_puts_iban_in_the_field_the_flag_selects():
+    digital = "TR330006100519786457841326"
+    boxed = "TR790006703376954286088687"
+    assert iban_paste_output(True, digital, boxed) == {
+        "iban_match": True,
+        "iban1_ai": digital,
+        "iban2_ai": boxed,
+    }
+    assert iban_paste_output(False, None, boxed) == {
+        "iban_match": False,
+        "iban1_ai": "",
+        "iban2_ai": boxed,
+    }
+    assert iban_paste_output(True, digital, None) == {
+        "iban_match": True,
+        "iban1_ai": digital,
+        "iban2_ai": "",
+    }

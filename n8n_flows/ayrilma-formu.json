@@ -875,6 +875,55 @@
       "id": "a1000007-0000-4000-8000-000000000007",
       "name": "Log: V2 Callback",
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "function shapeIban(raw) {\n  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};\n  const digital = String(src.iban1_ai || src.iban1 || '').trim();\n  const boxed = src.iban2_ai == null ? '' : String(src.iban2_ai).trim();\n  let match = src.iban_match;\n  if (match === true || match === 'true') match = true;\n  else if (match === false || match === 'false') match = false;\n  else match = digital.length > 0;\n  let iban1 = digital;\n  if (match === true && !iban1 && boxed) iban1 = boxed;\n  return {\n    iban_match: match === true,\n    iban1_ai: iban1,\n    iban2_ai: boxed,\n  };\n}\n\nconst item = $input.item.json;\nif (!item.output || item.output.error) {\n  const error = (item.output && item.output.error) || item.detail || item.message || 'request_failed';\n  return { json: { ...item, output: { error: typeof error === 'string' ? error : JSON.stringify(error) } } };\n}\nreturn { json: { ...item, output: shapeIban(item.output) } };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1384,
+        880
+      ],
+      "id": "b7e1c4a2-6f08-4d3a-9c11-1a2b3c4d5e01",
+      "name": "Shape IBAN V1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.70.6.165:8021/predict",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"reference_key\": \"{{ $('Edit Fields').item.json.referenceKey }}\",\n  \"file_base64\": \"{{ $('Edit Fields').item.json.file }}\",\n  \"distance_threshold\": {{ Number(($('Webhook').item.json.body && $('Webhook').item.json.body.distanceThreshold) || $('Webhook').item.json.distanceThreshold || 2) }},\n  \"debug\": false\n}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -320,
+        200
+      ],
+      "id": "b7e1c4a2-6f08-4d3a-9c11-1a2b3c4d5e02",
+      "name": "Predict V2",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "function shapeIban(raw) {\n  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};\n  const digital = String(src.iban1_ai || src.iban1 || '').trim();\n  const boxed = src.iban2_ai == null ? '' : String(src.iban2_ai).trim();\n  let match = src.iban_match;\n  if (match === true || match === 'true') match = true;\n  else if (match === false || match === 'false') match = false;\n  else match = digital.length > 0;\n  let iban1 = digital;\n  if (match === true && !iban1 && boxed) iban1 = boxed;\n  return {\n    iban_match: match === true,\n    iban1_ai: iban1,\n    iban2_ai: boxed,\n  };\n}\n\nconst schemaItem = $('Fix Types').item.json;\nconst schema = schemaItem.output && typeof schemaItem.output === 'object' && !Array.isArray(schemaItem.output)\n  ? schemaItem.output\n  : {};\nconst predict = $input.item.json || {};\nconst shaped = shapeIban(predict.output);\nreturn {\n  json: {\n    ...schemaItem,\n    output: {\n      ...schema,\n      iban_match: shaped.iban_match,\n      iban1_ai: shaped.iban1_ai,\n      iban2_ai: shaped.iban2_ai,\n    },\n  },\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        200
+      ],
+      "id": "b7e1c4a2-6f08-4d3a-9c11-1a2b3c4d5e03",
+      "name": "Merge IBAN V2"
     }
   ],
   "pinData": {},
@@ -1033,7 +1082,7 @@
       "main": [
         [
           {
-            "node": "Edit Fields1",
+            "node": "Predict V2",
             "type": "main",
             "index": 0
           }
@@ -1135,7 +1184,7 @@
       "main": [
         [
           {
-            "node": "Log: V1 Predict",
+            "node": "Shape IBAN V1",
             "type": "main",
             "index": 0
           }
@@ -1216,6 +1265,39 @@
         [
           {
             "node": "Edit Fields (V1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape IBAN V1": {
+      "main": [
+        [
+          {
+            "node": "Log: V1 Predict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Predict V2": {
+      "main": [
+        [
+          {
+            "node": "Merge IBAN V2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge IBAN V2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
             "type": "main",
             "index": 0
           }

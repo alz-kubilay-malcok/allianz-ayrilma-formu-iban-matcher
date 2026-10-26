@@ -13,6 +13,7 @@ from core.iban import (
     clean_iban_candidate,
     compare_ibans,
     find_pages_with_text,
+    iban_paste_output,
 )
 from core.logging import log
 from core.ocr import extract_markdown_and_page_images
@@ -57,12 +58,7 @@ async def process_base64_file(
     iban_pages = find_pages_with_text(md_total_content, keywords=["IBAN", "paparacard", "Banka Bilgileriniz"])
     if not iban_pages:
         log("warning", reference_key, "no IBAN pages found")
-        return {
-            "output": {
-                "iban_match": False,
-                "iban2_ai": "",
-            }
-        }
+        return {"output": iban_paste_output(False, None, None)}
 
     iban_texts = [(iban_page, md_total_content[iban_page]) for iban_page in sorted(iban_pages)]
     katilimci_section = [
@@ -185,12 +181,7 @@ async def process_base64_file(
     digital_iban = digital_ibans[0] if digital_ibans else None
     is_match = compare_ibans(digital_iban, final_iban2, distance_threshold)
 
-    res = {
-        "output": {
-            "iban_match": is_match,
-            "iban2_ai": final_iban2,
-        }
-    }
+    res = {"output": iban_paste_output(is_match, digital_iban, final_iban2)}
     if debug:
         log("debug", reference_key, "debug response fields enabled")
         res["output"]["iban1"] = digital_iban or ""
