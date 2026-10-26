@@ -1005,18 +1005,12 @@
       "main": [
         [
           {
-            "node": "Log: V2 OCR",
+            "node": "Prepare LLM Input",
             "type": "main",
             "index": 0
-          }
-        ]
-      ]
-    },
-    "Log: V2 OCR": {
-      "main": [
-        [
+          },
           {
-            "node": "Prepare LLM Input",
+            "node": "Log: V2 OCR",
             "type": "main",
             "index": 0
           }
@@ -1049,18 +1043,12 @@
       "main": [
         [
           {
-            "node": "Log: V2 Structured",
+            "node": "Fix Structured Encoding",
             "type": "main",
             "index": 0
-          }
-        ]
-      ]
-    },
-    "Log: V2 Structured": {
-      "main": [
-        [
+          },
           {
-            "node": "Fix Structured Encoding",
+            "node": "Log: V2 Structured",
             "type": "main",
             "index": 0
           }
@@ -1191,17 +1179,6 @@
         ]
       ]
     },
-    "Log: V1 Predict": {
-      "main": [
-        [
-          {
-            "node": "Callback",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Callback": {
       "main": [
         [
@@ -1274,6 +1251,11 @@
     "Shape IBAN V1": {
       "main": [
         [
+          {
+            "node": "Callback",
+            "type": "main",
+            "index": 0
+          },
           {
             "node": "Log: V1 Predict",
             "type": "main",
