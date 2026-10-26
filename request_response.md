@@ -6,7 +6,7 @@
 
 - `true` → iki IBAN eşleşti. Kullanılacak alan `iban1_ai`
 - `false` → eşleşmedi. Kullanılacak alan `iban2_ai`
-- `null` → karşılaştırılacak ikinci değer yok
+- `null` → yalnız V2. Karşılaştırılacak ikinci değer yok. V1'de `null` gitmez.
 
 IBAN yoksa alan `""` olur.
 
@@ -54,15 +54,15 @@ V2 cevabında bu üç alanın yanında formun diğer alanları ve `Company: "GEN
 
 ### V1
 
-İki alan ayrı durur.
+`iban_match` yalnız `true` veya `false` olur.
 
-| Sistem IBAN | Kutu IBAN | `iban_match` | Kullanılan |
+| Sistem IBAN | Kutu IBAN | `iban_match` | Alanlar |
 |---|---|---|---|
-| var | var, mesafe ≤ eşik | `true` | `iban1_ai` |
-| var | var, mesafe > eşik | `false` | `iban2_ai` |
-| yok | var | `false` | `iban2_ai` |
-| var | yok | `null` | yok |
-| yok | yok | `null` | yok |
+| var | var, mesafe ≤ eşik | `true` | ayrı durur, kullanılan `iban1_ai` |
+| var | var, mesafe > eşik | `false` | ayrı durur, kullanılan `iban2_ai` |
+| var | yok | `false` | `iban2_ai` = `iban1_ai` |
+| yok | var | `false` | `iban2_ai` durur |
+| yok | yok | `false` | ikisi de `""` |
 
 ### V2
 
