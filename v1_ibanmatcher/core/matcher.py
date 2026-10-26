@@ -58,7 +58,7 @@ async def process_base64_file(
     iban_pages = find_pages_with_text(md_total_content, keywords=["IBAN", "paparacard", "Banka Bilgileriniz"])
     if not iban_pages:
         log("warning", reference_key, "no IBAN pages found")
-        return {"output": iban_paste_output(False, None, None)}
+        return {"output": iban_paste_output(None, None, None)}
 
     iban_texts = [(iban_page, md_total_content[iban_page]) for iban_page in sorted(iban_pages)]
     katilimci_section = [

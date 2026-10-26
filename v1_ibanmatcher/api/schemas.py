@@ -11,7 +11,7 @@ class PredictRequest(BaseModel):
 
 
 class PredictOutput(BaseModel):
-    iban_match: bool = False
+    iban_match: Optional[bool] = None
     iban1_ai: Optional[str] = None
     iban2_ai: Optional[str] = None
     iban1: Optional[str] = None
