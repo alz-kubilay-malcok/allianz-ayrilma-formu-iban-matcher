@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import io
 import json
 from urllib import request as urllib_request
 from urllib.error import HTTPError, URLError
@@ -10,6 +12,34 @@ from core.errors import ServiceError
 from core.files import to_data_url
 from core.logging import log
 from core.pdf import pdf_to_page_data_urls
+
+OCR_MAX_BYTES = 10 * 1024 * 1024  # 10 MB OCR service limit
+
+
+def _compress_for_ocr(data_url: str) -> str:
+    """If a PNG data URL exceeds OCR limit, re-encode as JPEG (progressive quality)."""
+    if not data_url.startswith("data:image/png;base64,"):
+        return data_url
+    raw_b64 = data_url.split(",", 1)[1]
+    raw_bytes = base64.b64decode(raw_b64)
+    if len(raw_bytes) <= OCR_MAX_BYTES:
+        return data_url
+    from PIL import Image
+    img = Image.open(io.BytesIO(raw_bytes))
+    if img.mode not in {"RGB", "L"}:
+        img = img.convert("RGB")
+    for quality in (85, 70, 55, 40):
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=quality, optimize=True)
+        if buf.tell() <= OCR_MAX_BYTES:
+            b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
+            return f"data:image/jpeg;base64,{b64}"
+    # last resort: resize
+    img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=60, optimize=True)
+    b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
+    return f"data:image/jpeg;base64,{b64}"
 
 
 def remove_base64_images(content):
@@ -110,7 +140,10 @@ async def extract_markdown_and_page_images(
     if "pdf" in mime_type and vlm_page_images:
         md_total_content = []
         for page_idx, page_image_data_url in enumerate(vlm_page_images):
-            page_ocr_response = await call_ocr_service(page_image_data_url, reference_key)
+            ocr_data_url = _compress_for_ocr(page_image_data_url)
+            if ocr_data_url != page_image_data_url:
+                log("info", reference_key, "OCR page %s compressed for size limit", page_idx)
+            page_ocr_response = await call_ocr_service(ocr_data_url, reference_key)
             page_chunks = extract_markdown_chunks(page_ocr_response)
             page_markdown = "\n".join([chunk for chunk in page_chunks if chunk]).strip()
             md_total_content.append(page_markdown)
@@ -118,6 +151,9 @@ async def extract_markdown_and_page_images(
                 log("debug", reference_key, "OCR page %s extracted (chars=%s)", page_idx, len(page_markdown))
         return md_total_content, vlm_page_images
 
-    ocr_response = await call_ocr_service(file_data, reference_key)
+    ocr_data_url = _compress_for_ocr(file_data)
+    if ocr_data_url != file_data:
+        log("info", reference_key, "OCR input compressed for size limit")
+    ocr_response = await call_ocr_service(ocr_data_url, reference_key)
     md_total_content = extract_markdown_chunks(ocr_response)
     return md_total_content, vlm_page_images
