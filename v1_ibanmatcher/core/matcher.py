@@ -159,6 +159,33 @@ async def process_base64_file(
             schema=schema,
         )
         log("info", reference_key, "VLM results: %s", iban_qa_results)
+
+        # --- Retry: if IBAN length is wrong (25/27), ask VLM again ---
+        retry_needed = False
+        for field in ("IBAN1", "IBAN2"):
+            raw = iban_qa_results.get(field)
+            if raw and isinstance(raw, str):
+                stripped = re.sub(r"\s", "", raw)
+                if stripped.startswith("TR") and len(stripped) in (25, 27):
+                    retry_needed = True
+                    log("warning", reference_key, "VLM %s has %d chars (expected 26), retrying", field, len(stripped))
+
+        if retry_needed:
+            retry_prompt = (
+                "You previously returned an IBAN with the wrong number of characters. "
+                "A valid Turkish IBAN is EXACTLY 26 characters: 'TR' followed by exactly 24 digits. "
+                "Please re-read the IBAN(s) from the image very carefully, counting each digit one by one. "
+                "Return the corrected IBAN(s) in the same JSON format."
+            )
+            log("info", reference_key, "VLM retry: sending corrective prompt")
+            iban_qa_results = await send_ai_req_async(
+                system_prompt=SYSTEM_PROMPT,
+                user_prompt=retry_prompt,
+                content=vlm_content,
+                schema=schema,
+            )
+            log("info", reference_key, "VLM retry results: %s", iban_qa_results)
+
         if iban_qa_results.get("IBAN1"):
             cleaned = clean_iban_candidate(iban_qa_results["IBAN1"])
             if cleaned and not digital_ibans:
