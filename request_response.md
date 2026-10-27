@@ -6,7 +6,8 @@
 
 - `true` → iki IBAN eşleşti. Kullanılacak alan `iban1_ai`
 - `false` → eşleşmedi. Kullanılacak alan `iban2_ai`
-- `null` → yalnız V2. Karşılaştırılacak ikinci değer yok. V1'de `null` gitmez.
+
+`iban_match` `null` dönmez. Yalnız `true` veya `false` olur.
 
 IBAN yoksa alan `""` olur.
 
@@ -66,11 +67,11 @@ V2 cevabında bu üç alanın yanında formun diğer alanları ve `Company: "GEN
 
 ### V2
 
-Formda ikinci IBAN alanı yoktur. Okunan IBAN hem `iban1_ai` hem `iban2_ai` içine yazılır. `iban_match` V1 ile aynıdır: eşleşme varsa `true`, yoksa `false`, karşılaştırılacak değer yoksa `null`.
+Formda ikinci IBAN alanı yoktur. Okunan IBAN hem `iban1_ai` hem `iban2_ai` içine yazılır. `iban_match` V1 ile aynıdır: eşleşirse `true`, diğer her durumda `false`.
 
 ```json
 {
-  "iban_match": null,
+  "iban_match": false,
   "iban1_ai": "TR33...",
   "iban2_ai": "TR33..."
 }
@@ -82,4 +83,4 @@ V1 hata verirse:
 { "referenceKey": "5449427/3001", "output": { "error": "request_failed" } }
 ```
 
-V2 hata verse de form alanları döner. IBAN alanları `null` ve `""` gelir.
+V2 hata verse de form alanları döner. `iban_match` `false` olur, iki IBAN alanı `""` gelir.
