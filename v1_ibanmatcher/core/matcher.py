@@ -194,6 +194,19 @@ async def process_base64_file(
             cleaned = clean_iban_candidate(iban_qa_results["IBAN2"])
             if cleaned and not boxed_ibans:
                 boxed_ibans.append(cleaned)
+
+        # Best-effort: if still wrong length after retry, accept raw TR-prefixed string
+        if not digital_ibans and iban_qa_results.get("IBAN1"):
+            raw1 = re.sub(r"\s", "", iban_qa_results["IBAN1"]).upper()
+            if raw1.startswith("TR") and len(raw1) in (25, 27):
+                log("warning", reference_key, "best-effort IBAN1 (len=%d): %s", len(raw1), raw1)
+                digital_ibans.append(raw1)
+        if not boxed_ibans and iban_qa_results.get("IBAN2"):
+            raw2 = re.sub(r"\s", "", iban_qa_results["IBAN2"]).upper()
+            if raw2.startswith("TR") and len(raw2) in (25, 27):
+                log("warning", reference_key, "best-effort IBAN2 (len=%d): %s", len(raw2), raw2)
+                boxed_ibans.append(raw2)
+
         log(
             "info",
             reference_key,
