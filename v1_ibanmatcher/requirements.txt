@@ -3,6 +3,7 @@ uvicorn[standard]
 openai
 pdf2image
 pillow
+pillow-heif
 pypdf
 pytest
 httpx

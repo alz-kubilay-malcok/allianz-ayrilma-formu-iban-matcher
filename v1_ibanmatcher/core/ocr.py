@@ -18,27 +18,30 @@ OCR_MAX_BYTES = 10 * 1024 * 1024  # 10 MB OCR service limit
 
 def _compress_for_ocr(data_url: str) -> str:
     """If a PNG data URL exceeds OCR limit, re-encode as JPEG (progressive quality)."""
-    if not data_url.startswith("data:image/png;base64,"):
+    if not data_url.startswith("data:image/") or "," not in data_url:
         return data_url
     raw_b64 = data_url.split(",", 1)[1]
-    raw_bytes = base64.b64decode(raw_b64)
-    if len(raw_bytes) <= OCR_MAX_BYTES:
-        return data_url
     from PIL import Image
-    img = Image.open(io.BytesIO(raw_bytes))
+    img = Image.open(io.BytesIO(base64.b64decode(raw_b64)))
+    # The OCR service sniffs real content, not the declared mime (e.g. BMP labelled as jpeg).
+    real_format_ok = (img.format or "").upper() in {"JPEG", "PNG"}
+    # Limit is applied to the base64 payload, which is what the JSON body carries.
+    if real_format_ok and len(raw_b64) <= OCR_MAX_BYTES:
+        return data_url
     if img.mode not in {"RGB", "L"}:
         img = img.convert("RGB")
-    for quality in (85, 70, 55, 40):
+
+    def _encode(image, quality):
         buf = io.BytesIO()
-        img.save(buf, format="JPEG", quality=quality, optimize=True)
-        if buf.tell() <= OCR_MAX_BYTES:
-            b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
-            return f"data:image/jpeg;base64,{b64}"
-    # last resort: resize
-    img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
-    buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=60, optimize=True)
-    b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
+        image.save(buf, format="JPEG", quality=quality, optimize=True)
+        return base64.b64encode(buf.getvalue()).decode("utf-8")
+
+    for _ in range(4):
+        for quality in (85, 70, 55, 40):
+            b64 = _encode(img, quality)
+            if len(b64) <= OCR_MAX_BYTES:
+                return f"data:image/jpeg;base64,{b64}"
+        img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
     return f"data:image/jpeg;base64,{b64}"
 
 
@@ -103,7 +106,16 @@ def call_ocr_service_sync(file_data: str, reference_key: str):
             return json.loads(raw)
     except HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace") if hasattr(exc, "read") else str(exc)
-        log("exception", reference_key, "OCR service HTTP error")
+        log(
+            "exception",
+            reference_key,
+            "OCR service HTTP error: status=%s url=%s payload_prefix=%s payload_chars=%s response=%s",
+            exc.code,
+            OCR_SERVICE_URL,
+            file_data[:40],
+            len(file_data),
+            detail[:1000],
+        )
         raise ServiceError(502, f"OCR service HTTP error: {exc.code} - {detail[:500]}") from exc
     except URLError as exc:
         log("exception", reference_key, "OCR service unavailable")

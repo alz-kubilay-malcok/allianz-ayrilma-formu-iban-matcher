@@ -2,10 +2,18 @@ from __future__ import annotations
 
 import base64
 import binascii
+import io
 import re
 from dataclasses import dataclass
 
 from core.errors import ServiceError
+
+try:
+    import pillow_heif
+
+    pillow_heif.register_heif_opener()
+except ImportError:
+    pass
 
 PDF_MIME = "application/pdf"
 JPEG_MIME = "image/jpeg"
@@ -65,6 +73,16 @@ def detect_mime_from_bytes(file_bytes: bytes) -> str | None:
         return PNG_MIME
     if file_bytes.startswith(JPEG_MAGIC):
         return JPEG_MIME
+    if file_bytes.startswith(b"BM"):
+        return "image/bmp"
+    if file_bytes.startswith((b"II*\x00", b"MM\x00*")):
+        return "image/tiff"
+    if file_bytes.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if file_bytes[:4] == b"RIFF" and file_bytes[8:12] == b"WEBP":
+        return "image/webp"
+    if file_bytes[4:8] == b"ftyp" and file_bytes[8:12] in {b"heic", b"heix", b"mif1", b"msf1", b"heim", b"heis"}:
+        return "image/heic"
     return None
 
 
@@ -107,12 +125,44 @@ def to_data_url(payload: str, mime_type: str) -> str:
     return f"data:{safe_mime};base64,{payload}"
 
 
+def _normalize_image(file_bytes: bytes) -> tuple[bytes, str]:
+    """Convert any Pillow-readable image to JPEG (single frame) or PDF (multi-frame)."""
+    from PIL import Image, ImageOps
+
+    try:
+        img = Image.open(io.BytesIO(file_bytes))
+        frames = []
+        for idx in range(getattr(img, "n_frames", 1)):
+            img.seek(idx)
+            frame = ImageOps.exif_transpose(img)
+            if frame.mode in {"RGBA", "LA", "P"}:
+                frame = frame.convert("RGBA")
+                background = Image.new("RGB", frame.size, "white")
+                background.paste(frame, mask=frame.getchannel("A"))
+                frame = background
+            else:
+                frame = frame.convert("RGB")
+            frames.append(frame)
+        buf = io.BytesIO()
+        if len(frames) > 1:
+            frames[0].save(buf, format="PDF", save_all=True, append_images=frames[1:], resolution=200.0)
+            return buf.getvalue(), PDF_MIME
+        frames[0].save(buf, format="JPEG", quality=95)
+        return buf.getvalue(), JPEG_MIME
+    except Exception as exc:
+        raise ServiceError(400, f"Unsupported or corrupt image: {exc}") from exc
+
+
 def decode_file_data(file_data: str) -> DecodedFile:
     header_mime, payload = extract_base64_payload(file_data)
     normalized_payload = normalize_base64_payload(payload)
     file_bytes = decode_base64(normalized_payload)
     mime_type = resolve_mime(header_mime, file_bytes, normalized_payload)
     kind = file_kind_from_mime(mime_type)
+    if kind == "image" and mime_type not in {JPEG_MIME, PNG_MIME}:
+        file_bytes, mime_type = _normalize_image(file_bytes)
+        normalized_payload = base64.b64encode(file_bytes).decode("utf-8")
+        kind = file_kind_from_mime(mime_type)
     return DecodedFile(
         payload=normalized_payload,
         file_bytes=file_bytes,

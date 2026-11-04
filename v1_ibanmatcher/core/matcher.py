@@ -171,20 +171,52 @@ async def process_base64_file(
                     log("warning", reference_key, "VLM %s has %d chars (expected 26), retrying", field, len(stripped))
 
         if retry_needed:
+            # Build a targeted retry prompt: only re-read the field(s) with wrong length,
+            # and explicitly instruct the model to keep other fields as they were (null stays null).
+            bad_fields = []
+            good_fields = []
+            for field in ("IBAN1", "IBAN2"):
+                raw = iban_qa_results.get(field)
+                if raw and isinstance(raw, str):
+                    stripped = re.sub(r"\s", "", raw)
+                    if stripped.startswith("TR") and len(stripped) in (25, 27):
+                        bad_fields.append(field)
+                    else:
+                        good_fields.append(field)
+                else:
+                    good_fields.append(field)
+
+            field_instructions = []
+            for field in bad_fields:
+                field_instructions.append(
+                    f"- {field}: You returned a value with the wrong length. Re-read ONLY this IBAN from the image "
+                    f"very carefully, counting each digit one by one. It must be EXACTLY 26 characters: 'TR' + 24 digits."
+                )
+            for field in good_fields:
+                prev_val = iban_qa_results.get(field)
+                if prev_val is None:
+                    field_instructions.append(f"- {field}: Keep this as null. Do NOT fill it in.")
+                else:
+                    field_instructions.append(f"- {field}: Keep the value you already returned: {prev_val}")
+
             retry_prompt = (
                 "You previously returned an IBAN with the wrong number of characters. "
                 "A valid Turkish IBAN is EXACTLY 26 characters: 'TR' followed by exactly 24 digits. "
-                "Please re-read the IBAN(s) from the image very carefully, counting each digit one by one. "
-                "Return the corrected IBAN(s) in the same JSON format."
+                "Please correct your answer following these instructions for each field:\n"
+                + "\n".join(field_instructions)
+                + "\nReturn the corrected result in the same JSON format."
             )
-            log("info", reference_key, "VLM retry: sending corrective prompt")
-            iban_qa_results = await send_ai_req_async(
+            log("info", reference_key, "VLM retry: sending corrective prompt (bad=%s, good=%s)", bad_fields, good_fields)
+            retry_results = await send_ai_req_async(
                 system_prompt=SYSTEM_PROMPT,
                 user_prompt=retry_prompt,
                 content=vlm_content,
                 schema=schema,
             )
-            log("info", reference_key, "VLM retry results: %s", iban_qa_results)
+            log("info", reference_key, "VLM retry results: %s", retry_results)
+            # Merge: only overwrite the bad fields from retry, keep good fields from original
+            for field in bad_fields:
+                iban_qa_results[field] = retry_results.get(field)
 
         if iban_qa_results.get("IBAN1"):
             cleaned = clean_iban_candidate(iban_qa_results["IBAN1"])
@@ -196,14 +228,15 @@ async def process_base64_file(
                 boxed_ibans.append(cleaned)
 
         # Best-effort: if still wrong length after retry, accept raw TR-prefixed string
+        # Accept 23-29 chars to cover cases where VLM drops or adds 1-3 digits
         if not digital_ibans and iban_qa_results.get("IBAN1"):
             raw1 = re.sub(r"\s", "", iban_qa_results["IBAN1"]).upper()
-            if raw1.startswith("TR") and len(raw1) in (25, 27):
+            if raw1.startswith("TR") and 23 <= len(raw1) <= 29:
                 log("warning", reference_key, "best-effort IBAN1 (len=%d): %s", len(raw1), raw1)
                 digital_ibans.append(raw1)
         if not boxed_ibans and iban_qa_results.get("IBAN2"):
             raw2 = re.sub(r"\s", "", iban_qa_results["IBAN2"]).upper()
-            if raw2.startswith("TR") and len(raw2) in (25, 27):
+            if raw2.startswith("TR") and 23 <= len(raw2) <= 29:
                 log("warning", reference_key, "best-effort IBAN2 (len=%d): %s", len(raw2), raw2)
                 boxed_ibans.append(raw2)
 
