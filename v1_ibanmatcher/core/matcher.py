@@ -55,7 +55,7 @@ async def process_base64_file(
     log("info", reference_key, "read file succeeded, took %.2f seconds", time.time() - ts)
     log("info", reference_key, "extracting relevant pages")
     t_er = time.time()
-    iban_pages = find_pages_with_text(md_total_content, keywords=["IBAN", "paparacard", "Banka Bilgileriniz"])
+    iban_pages = find_pages_with_text(md_total_content, keywords=["IBAN", "1BAN", "18AN", "paparacard", "Paparacard", "Banka Bilgileriniz", "BANKA", "HESAP"])
     if not iban_pages:
         log("warning", reference_key, "no IBAN pages found")
         return {"output": iban_paste_output(None, None, None)}

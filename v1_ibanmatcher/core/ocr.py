@@ -17,7 +17,7 @@ OCR_MAX_BYTES = 10 * 1024 * 1024  # 10 MB OCR service limit
 
 
 def _compress_for_ocr(data_url: str) -> str:
-    """If a PNG data URL exceeds OCR limit, re-encode as JPEG (progressive quality)."""
+    """If an image data URL exceeds OCR limit, re-encode as JPEG (high quality, then resize)."""
     if not data_url.startswith("data:image/") or "," not in data_url:
         return data_url
     raw_b64 = data_url.split(",", 1)[1]
@@ -36,12 +36,21 @@ def _compress_for_ocr(data_url: str) -> str:
         image.save(buf, format="JPEG", quality=quality, optimize=True)
         return base64.b64encode(buf.getvalue()).decode("utf-8")
 
-    for _ in range(4):
-        for quality in (85, 70, 55, 40):
-            b64 = _encode(img, quality)
-            if len(b64) <= OCR_MAX_BYTES:
-                return f"data:image/jpeg;base64,{b64}"
-        img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
+    # Try high-quality JPEG first (preserves text readability)
+    for quality in (95, 90, 85, 80):
+        b64 = _encode(img, quality)
+        if len(b64) <= OCR_MAX_BYTES:
+            return f"data:image/jpeg;base64,{b64}"
+    # Still too large: resize progressively, keep quality high
+    for scale in (0.85, 0.7, 0.55):
+        new_w = int(img.width * scale)
+        new_h = int(img.height * scale)
+        resized = img.resize((new_w, new_h), Image.LANCZOS)
+        b64 = _encode(resized, 90)
+        if len(b64) <= OCR_MAX_BYTES:
+            return f"data:image/jpeg;base64,{b64}"
+    # Last resort
+    b64 = _encode(img, 75)
     return f"data:image/jpeg;base64,{b64}"
 
 

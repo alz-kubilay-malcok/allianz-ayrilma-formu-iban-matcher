@@ -10,7 +10,7 @@ API_KEY = os.getenv("API_KEY", "")
 MODEL_NAME = os.getenv("MODEL_NAME", "allianz-vision")
 OCR_SERVICE_URL = os.getenv("OCR_SERVICE_URL", "http://10.70.6.60:8002/api/v1/extract/text")
 SERVICE_DEBUG = is_true_env(os.getenv("SERVICE_DEBUG", "false"))
-PDF_RENDER_DPI = int(os.getenv("PDF_RENDER_DPI", "300"))
+PDF_RENDER_DPI = int(os.getenv("PDF_RENDER_DPI", "200"))
 DEBUG_IMAGE_SAVE_DIR = os.getenv("DEBUG_IMAGE_SAVE_DIR", "debug_pages")
 OCR_TIMEOUT_SECONDS = int(os.getenv("OCR_TIMEOUT_SECONDS", "120"))
 

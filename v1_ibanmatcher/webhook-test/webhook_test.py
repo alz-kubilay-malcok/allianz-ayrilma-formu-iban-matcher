@@ -26,7 +26,7 @@ WEBHOOK_PATH = "ayrilma-iban-matcher-v2"
 # test: editor'da Listen for Test Event  ->  /webhook-test/<path>
 WEBHOOK_MODE = "prod"
 # Tam URL verirsen yukarıdaki üç alan yok sayılır
-WEBHOOK_URL = "https://int-n8n.allianz-tr.local/webhook-test/ayrilma-iban-matcher-v2"
+WEBHOOK_URL = "https://int-n8n.allianz-tr.local/webhook/ayrilma-iban-matcher-v2"
 
 TEST_DOCS_DIR = "test_docs"
 # jpg/jpeg kimlik fotoğrafı; IBAN-matcher testine dahil edilmez.
