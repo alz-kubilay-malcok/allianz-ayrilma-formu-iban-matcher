@@ -4,6 +4,7 @@ import re
 from openai import AsyncOpenAI
 
 from core.config import API_BASE_URL, API_KEY, MODEL_NAME
+from core.logging import log
 
 _client = None
 
@@ -50,6 +51,7 @@ async def send_ai_req_async(system_prompt, user_prompt, content, schema, model_n
             },
         )
         raw_content = response.choices[0].message.content
+        log("info", None, "VLM raw output: %s", raw_content)
         return extract_json_from_text(raw_content)
     except Exception as exc:
         return {"error": "api_call_failed", "reason": str(exc)}
